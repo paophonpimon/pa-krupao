@@ -1,0 +1,639 @@
+/* ==========================================================
+   KDC KRUPAO — Apple Liquid Glass Design System (iOS 26 / macOS Tahoe inspired)
+   Refractive optical glass, specular rim lighting, luminous saturation
+   ========================================================== */
+
+:root {
+  --lg-blur: blur(30px) saturate(210%) brightness(1.06);
+  --lg-blur-heavy: blur(40px) saturate(230%) brightness(1.08);
+  --lg-surface-clear: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.18) 55%,
+    rgba(244, 232, 255, 0.28) 100%
+  );
+  --lg-surface-milky: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.46) 55%,
+    rgba(248, 240, 255, 0.58) 100%
+  );
+  --lg-border: rgba(255, 255, 255, 0.68);
+  --lg-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 1px 0 1px rgba(255, 255, 255, 0.52),
+    inset 0 -1.5px 3px rgba(108, 72, 200, 0.16),
+    0 18px 46px rgba(34, 20, 78, 0.16);
+  --lg-shadow-hover:
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(108, 72, 200, 0.22),
+    0 24px 56px rgba(34, 20, 78, 0.22);
+}
+
+/* ---------- 1. Liquid Glass Optical Lens Cursor ---------- */
+.cine-cursor {
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(255, 255, 255, 0.22) 55%,
+    rgba(130, 92, 232, 0.18) 100%
+  );
+  backdrop-filter: blur(3px) saturate(160%) brightness(1.08);
+  -webkit-backdrop-filter: blur(3px) saturate(160%) brightness(1.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    0 6px 18px rgba(42, 24, 99, 0.2);
+}
+
+.cine-cursor.is-hover {
+  background: radial-gradient(
+    circle at 30% 28%,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.14) 65%,
+    rgba(130, 92, 232, 0.14) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+}
+
+.cine-cursor.is-pressed {
+  background: rgba(255, 255, 255, 0.12);
+  border: 3px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 0 0 2px rgba(84, 52, 174, 0.45),
+    0 8px 24px rgba(42, 24, 99, 0.28);
+}
+
+/* ---------- 2. Liquid Glass Floating Topbar ---------- */
+.bento-header {
+  background: var(--lg-surface-milky) !important;
+  backdrop-filter: var(--lg-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-shadow) !important;
+}
+
+.bento-nav {
+  background: rgba(255, 255, 255, 0.34) !important;
+  border: 1px solid rgba(255, 255, 255, 0.58) !important;
+  box-shadow: inset 0 1px 2px rgba(42, 24, 99, 0.06);
+}
+
+.bento-nav-glide-pill {
+  background: linear-gradient(
+    145deg,
+    rgba(96, 62, 206, 0.92) 0%,
+    rgba(128, 88, 240, 0.86) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -1px 2px rgba(34, 16, 86, 0.35),
+    0 8px 20px rgba(84, 52, 174, 0.32) !important;
+}
+
+.bento-search {
+  background: rgba(255, 255, 255, 0.46) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
+}
+
+.bento-login-btn,
+.bento-studio-btn {
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    0 8px 22px rgba(58, 32, 112, 0.24) !important;
+}
+
+/* ---------- 3. Hero Liquid Glass Caption & Thumbnails ---------- */
+.cine-caption.cine-caption-left {
+  background: var(--lg-surface-clear) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 3px rgba(42, 24, 99, 0.16),
+    0 18px 42px rgba(28, 14, 66, 0.22) !important;
+}
+
+.cine-thumb {
+  border: 2.5px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.8),
+    0 12px 30px rgba(34, 20, 78, 0.32) !important;
+}
+
+.cine-thumb.is-active::after {
+  border: 1.5px solid rgba(255, 255, 255, 0.78) !important;
+  background: radial-gradient(circle, transparent 62%, rgba(255, 255, 255, 0.18) 100%);
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.38);
+}
+
+.cine-ring {
+  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.14);
+}
+
+/* ---------- 4. Liquid Glass Floating Search Bar ---------- */
+.cine-search-bar {
+  background: var(--lg-surface-milky) !important;
+  backdrop-filter: var(--lg-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  border-radius: 30px !important;
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.96),
+    inset 0 -2px 4px rgba(108, 72, 200, 0.14),
+    0 24px 64px rgba(42, 24, 99, 0.22) !important;
+}
+
+.cine-search-field:hover,
+.cine-search-field.is-raised {
+  background: rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    0 10px 26px rgba(58, 32, 112, 0.12) !important;
+  border-radius: 20px !important;
+}
+
+.cine-popover {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: var(--lg-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--lg-shadow-hover) !important;
+}
+
+.cine-send-btn {
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #3c228a, #6c46df) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    0 10px 26px rgba(84, 52, 174, 0.36) !important;
+}
+
+/* ---------- 5. Liquid Glass Showcase Cards & Detail Overlay ---------- */
+.cine-see-all {
+  background: var(--lg-surface-milky) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: var(--lg-shadow);
+  color: #2a1863 !important;
+}
+
+.cine-see-all:hover {
+  background: linear-gradient(135deg, #5434ae, #7954df) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+.cine-card {
+  border-radius: 24px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 16px 38px rgba(42, 24, 99, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+.cine-card-price {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72),
+    rgba(255, 255, 255, 0.38)
+  ) !important;
+  backdrop-filter: blur(18px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: 999px !important;
+  padding: 5px 12px !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.cine-heart-btn {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.74),
+    rgba(255, 255, 255, 0.38)
+  ) !important;
+  backdrop-filter: blur(16px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.92);
+}
+
+/* Detail Overlay Liquid Glass Cards */
+.cine-detail-overlay {
+  background: linear-gradient(180deg, #f3e8fa 0%, #faf5fc 45%, #ffffff 100%) !important;
+}
+
+.cine-detail-breadcrumb button {
+  background: var(--lg-surface-milky) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: var(--lg-shadow);
+}
+
+.cine-detail-box {
+  background: var(--lg-surface-milky) !important;
+  backdrop-filter: var(--lg-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 26px !important;
+  box-shadow: var(--lg-shadow) !important;
+}
+
+.cine-detail-cta {
+  background: linear-gradient(135deg, #5434ae, #7b56e6) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    0 12px 28px rgba(84, 52, 174, 0.32) !important;
+}
+
+/* ---------- 6. Apply Liquid Glass Consistency to Bento Cards & Footer ---------- */
+.bento-card,
+.bento-footer {
+  background: var(--lg-surface-milky) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow: var(--lg-shadow) !important;
+}
+
+/* ---------- 7. Mobile Topbar & Dropdown Drawer Safe Fit ---------- */
+@media (max-width: 1080px) {
+  .bento-header {
+    overflow: visible !important;
+  }
+
+  .bento-nav.is-open {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    position: absolute !important;
+    top: calc(100% + 10px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    padding: 12px !important;
+    gap: 4px !important;
+    border-radius: 24px !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(28px) saturate(210%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 24px 56px rgba(34, 20, 78, 0.24) !important;
+    z-index: 80 !important;
+  }
+
+  .bento-nav.is-open .bento-nav-glide-pill {
+    display: none !important;
+  }
+
+  .bento-nav.is-open a {
+    padding: 11px 16px !important;
+    border-radius: 14px !important;
+    color: #221942 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    text-align: left !important;
+  }
+
+  .bento-nav.is-open a.active {
+    background: linear-gradient(135deg, #5434ae, #7954df) !important;
+    color: #ffffff !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .bento-header-wrap {
+    padding: 10px 12px 6px !important;
+  }
+
+  .bento-header {
+    padding: 6px 8px 6px 10px !important;
+    gap: 8px !important;
+  }
+
+  .bento-brand {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 8px !important;
+  }
+
+  .bento-brand-ring {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0;
+  }
+
+  .bento-brand-text {
+    min-width: 0;
+  }
+
+  .bento-brand-text strong {
+    font-size: 13.5px !important;
+    white-space: nowrap;
+  }
+
+  .bento-brand-text small {
+    font-size: 10px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bento-header-actions {
+    flex-shrink: 0;
+    gap: 6px !important;
+  }
+
+  .bento-login-btn,
+  .bento-studio-btn {
+    padding: 7px 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- 8. Inline PDF / Google Drive Link Editor Buttons & Modals ---------- */
+.kdc-foot-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kdc-ebook-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.kdc-inline-edit-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(104, 66, 212, 0.32);
+  background: rgba(255, 255, 255, 0.92);
+  color: #4b29a3;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(42, 24, 99, 0.1);
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.kdc-inline-edit-link-btn:hover {
+  background: linear-gradient(135deg, #5434ae, #7954df);
+  color: #ffffff;
+  border-color: transparent;
+  transform: translateY(-1px);
+}
+
+.kdc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(24, 14, 58, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.kdc-link-modal,
+.kdc-preview-modal {
+  width: min(680px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(247, 240, 255, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 32px 84px rgba(24, 14, 58, 0.34);
+  color: #221942;
+}
+
+.kdc-preview-modal {
+  width: min(1040px, 100%);
+  height: min(88vh, 840px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.kdc-link-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid rgba(84, 52, 174, 0.12);
+}
+
+.kdc-link-modal-kicker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6842d4;
+}
+
+.kdc-link-modal-head h3 {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #221942;
+}
+
+.kdc-link-modal-head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #645a86;
+}
+
+.kdc-preview-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kdc-modal-x {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(84, 52, 174, 0.18);
+  background: rgba(255, 255, 255, 0.9);
+  color: #221942;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.kdc-link-modal-body {
+  padding: 18px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kdc-link-label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2c2056;
+}
+
+.kdc-link-label input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(104, 66, 212, 0.28);
+  background: #ffffff;
+  color: #221942;
+  font-size: 14px;
+  outline: none;
+}
+
+.kdc-link-label input:focus {
+  border-color: #6842d4;
+  box-shadow: 0 0 0 4px rgba(104, 66, 212, 0.14);
+}
+
+.kdc-link-hint {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(104, 66, 212, 0.08);
+  border: 1px solid rgba(104, 66, 212, 0.16);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #463a72;
+}
+
+.kdc-link-preview-box {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(84, 52, 174, 0.18);
+  background: #ffffff;
+}
+
+.kdc-link-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #f5f0ff;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4b29a3;
+}
+
+.kdc-link-preview-bar a {
+  color: #6842d4;
+  text-decoration: underline;
+}
+
+.kdc-link-preview-frame {
+  width: 100%;
+  height: 260px;
+  border: 0;
+  display: block;
+  background: #faf8ff;
+}
+
+.kdc-preview-stage {
+  flex: 1;
+  min-height: 0;
+  background: #f5f0ff;
+}
+
+.kdc-preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.kdc-link-error {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff0f2;
+  border: 1px solid #ffc7d0;
+  color: #b4233b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kdc-link-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.kdc-link-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.kdc-btn-primary,
+.kdc-btn-ghost,
+.kdc-btn-danger-ghost,
+.kdc-btn-edit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.kdc-btn-primary {
+  border: 0;
+  background: linear-gradient(135deg, #5434ae, #7954df);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(84, 52, 174, 0.28);
+}
+
+.kdc-btn-ghost {
+  border: 1px solid rgba(84, 52, 174, 0.22);
+  background: #ffffff;
+  color: #3a2e66;
+}
+
+.kdc-btn-edit-pill {
+  border: 1px solid rgba(242, 190, 82, 0.7);
+  background: #fff8e4;
+  color: #6b4300;
+}
+
+.kdc-btn-danger-ghost {
+  border: 1px solid rgba(196, 48, 72, 0.28);
+  background: #fff5f6;
+  color: #b4233b;
+}
+
+.studio-live-home-preview .cine-hero {
+  min-height: 620px;
+  height: 760px;
+}

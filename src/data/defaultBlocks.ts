@@ -1,0 +1,116 @@
+import type { EditorBlock } from '../types/editor'
+
+export const defaultBlocks: EditorBlock[] = [
+  {
+    id: 'block-hero-1',
+    type: 'hero',
+    order: 0,
+    data: {
+      title: 'KDC KRUPAO',
+      subtitle: 'โรงเรียนคิชฌกูฏวิทยา • นางสาวพรพิมล พูลสวัสดิ์',
+      description:
+        'ห้องเรียนภาษาไทยออนไลน์ของครูเภา รวมสื่อการสอน นวัตกรรม และคลังความรู้ให้เรียนสนุก เข้าใจง่ายได้ทุกที่ทุกเวลา',
+      ctaText: 'เข้าสู่ห้องเรียน ›',
+      ctaLink: '/classrooms',
+      secondaryCtaText: 'สื่อ & นวัตกรรม',
+      secondaryCtaLink: '/media',
+      bgImageUrl: '/assets/images/kdc-hero-background.png',
+      bgTheme: 'purple',
+    },
+  },
+  {
+    id: 'block-coursegrid-1',
+    type: 'courseGrid',
+    order: 1,
+    data: {
+      sectionTitle: 'ห้องเรียนของฉัน',
+      sectionSubtitle: 'เลือกรายวิชาและระดับชั้นเพื่อเข้าสู่หน่วยการเรียนรู้และใบงาน',
+      columns: 2,
+      courses: [
+        {
+          id: 'thai-1-m21101',
+          title: 'ภาษาไทย 1',
+          code: 'ท21101',
+          room: 'มัธยมศึกษาปีที่ 1',
+          students: 76,
+          symbol: 'ท',
+          accent: 'pink',
+          link: '/classrooms/thai-1-m21101',
+        },
+        {
+          id: 'thai-3-m32101',
+          title: 'ภาษาไทย 3',
+          code: 'ท32101',
+          room: 'มัธยมศึกษาปีที่ 5',
+          students: 40,
+          symbol: 'ท',
+          accent: 'purple',
+          link: '/classrooms/thai-3-m32101',
+        },
+        {
+          id: 'anti-corruption-1-s20237',
+          title: 'การป้องกันการทุจริต 1',
+          code: 'ส20237',
+          room: 'มัธยมศึกษาปีที่ 1',
+          students: 76,
+          symbol: 'ป',
+          accent: 'orange',
+          link: '/classrooms/anti-corruption-1-s20237',
+        },
+        {
+          id: 'civic-duties-1-s20231',
+          title: 'หน้าที่พลเมือง 1',
+          code: 'ส20231',
+          room: 'มัธยมศึกษาปีที่ 1',
+          students: 38,
+          symbol: 'ห',
+          accent: 'blue',
+          link: '/classrooms/civic-duties-1-s20231',
+        },
+      ],
+    },
+  },
+  {
+    id: 'block-gallery-1',
+    type: 'imageGallery',
+    order: 2,
+    data: {
+      title: 'ภาพสไลด์กิจกรรม & ผลงานเด่น',
+      subtitle: 'คลิกที่ภาพเพื่อขยายดูเต็มจอ — เพิ่มรูปจาก Google Drive หรือ URL ได้ไม่จำกัด',
+      layout: 'carousel',
+      columns: 3,
+      images: [
+        {
+          id: 'slide-1',
+          imageUrl: '/assets/images/banner-classrooms.png',
+          title: 'ห้องเรียนภาษาไทยดิจิทัล',
+          caption: 'สื่อการเรียนรู้และกิจกรรมสร้างสรรค์ โรงเรียนคิชฌกูฏวิทยา',
+        },
+        {
+          id: 'slide-2',
+          imageUrl: '/assets/images/banner-media.png',
+          title: 'สื่อ & นวัตกรรมการสอน',
+          caption: 'วิดีโอ เกมการเรียนรู้ และสื่อโต้ตอบสำหรับนักเรียน',
+        },
+        {
+          id: 'slide-3',
+          imageUrl: '/assets/images/banner-library.png',
+          title: 'คลังเอกสารและผลงานครูเภา',
+          caption: 'ใบงาน แผนการสอน และสื่อประกอบการเรียนครบในที่เดียว',
+        },
+      ],
+    },
+  },
+  {
+    id: 'block-pdf-1',
+    type: 'pdf',
+    order: 3,
+    data: {
+      title: 'เอกสารประกอบการเรียน (Google Drive PDF)',
+      description: 'วางลิงก์แชร์ Google Drive PDF เพื่อเปิดอ่านบนหน้าเว็บได้ทันที',
+      rawUrl: '',
+      embedUrl: '',
+      height: 540,
+    },
+  },
+]

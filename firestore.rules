@@ -1,0 +1,259 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures
+// for KDC KRUPAO Digital Classroom & KDC Studio Site Builder:
+//
+// Collection: pages
+// Document ID: {pageId} (string, 1..128 chars; e.g., 'home_layout' or page slug)
+// Fields:
+//   - blocks: list (required, max 60 items) - Ordered KDC Studio editor blocks
+//   - updatedAt: timestamp (required) - Last publish/update server timestamp
+//   - publishedBy: string (required, 1..120 chars) - Publisher identifier/email
+//   - id: string (optional, 1..128 chars) - Page identifier
+//   - slug: string (optional, 1..128 chars) - URL slug for dynamic pages
+//   - title: string (optional, 1..200 chars) - Page display title
+//   - description: string (optional, 0..1000 chars) - Short page summary
+//   - isPublished: bool (optional) - Publication visibility flag
+//   - showInNav: bool (optional) - Whether to list page in site navigation
+//   - order: number (optional, 0..10000) - Navigation/display sort order
+//   - createdAt: timestamp (optional, immutable once set) - Creation timestamp
+//
+// Collection: site_config
+// Document ID: {configId} (string, 1..64 chars; e.g., 'main')
+// Fields (all optional, strictly typed and bounded):
+//   - siteTitle: string (0..200 chars) - Site brand title
+//   - siteSubtitle: string (0..300 chars) - Site subtitle / school name
+//   - logoUrl: string (0..500 chars) - Logo image path or URL
+//   - footerText: string (0..1000 chars) - Footer description text
+//   - footerCopyright: string (0..300 chars) - Footer copyright notice
+//   - navItems: list (max 30 items) - Primary navigation items
+//   - navigation: list (max 30 items) - Alternate navigation items array
+//   - hero: map (max 20 keys) - Homepage bento hero configuration
+//   - profile: map (max 20 keys) - Homepage bento profile configuration
+//   - pillars: list (max 20 items) - Homepage bento feature pillars
+//   - slides: list (max 30 items) - Homepage photo slider items
+//   - announcement: map (max 10 keys) - Homepage announcement banner data
+//   - bento: map (max 20 keys) - Combined homepage bento layout config
+//   - theme: map (max 20 keys) - Site visual theme settings
+//   - updatedAt: timestamp - Last update server timestamp
+//   - publishedBy: string (1..120 chars) - Publisher identifier/email
+//
+// Collection: courses
+// Document ID: {courseId} (string, 1..128 chars; e.g., 'thai-2-m21102-room-2')
+// Fields:
+//   - units: list (required, max 50 items) - Classroom learning units
+//   - teachingPlans: list (required, max 50 items) - Teaching plan documents
+//   - updatedAt: timestamp (required) - Last update server timestamp
+//   - publishedBy: string (required, 1..120 chars) - Publisher identifier/email
+//   - courseId: string (optional, 1..128 chars) - Course slug/identifier
+//   - title: string (optional, 1..200 chars) - Course display title
+//   - code: string (optional, 1..50 chars) - Course code (e.g., 'ท21102')
+//   - description: string (optional, 0..1000 chars) - Course summary
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the user is the single verified teacher admin
+    function isAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.email == 'paopornpimon@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate document contains only allowed fields
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate bounded document ID
+    function isValidDocId(docId, maxLen) {
+      return docId is string && docId.size() > 0 && docId.size() <= maxLen;
+    }
+
+    // Validate required string with length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional string field
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate optional boolean field
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // Validate optional number field within bounds
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // Validate optional timestamp field
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    // Validate list with max size
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // Validate optional list field with max size
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) || isValidList(data[field], maxSize);
+    }
+
+    // Validate optional map field with bounded key count
+    function isValidOptionalMap(data, field, maxKeys) {
+      return !(field in data) ||
+        (data[field] is map && data[field].keys().size() <= maxKeys);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidPage(data) {
+      let allowedFields = [
+        'id', 'slug', 'title', 'description',
+        'blocks', 'isPublished', 'showInNav', 'order',
+        'createdAt', 'updatedAt', 'publishedBy'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+        hasRequiredFields(data, ['blocks', 'updatedAt', 'publishedBy']) &&
+        isValidList(data.blocks, 60) &&
+        data.updatedAt is timestamp &&
+        isValidString(data.publishedBy, 1, 120) &&
+        isValidOptionalString(data, 'id', 1, 128) &&
+        isValidOptionalString(data, 'slug', 1, 128) &&
+        isValidOptionalString(data, 'title', 1, 200) &&
+        isValidOptionalString(data, 'description', 0, 1000) &&
+        isValidOptionalBool(data, 'isPublished') &&
+        isValidOptionalBool(data, 'showInNav') &&
+        isValidOptionalNumber(data, 'order', 0, 10000) &&
+        isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidSiteConfig(data) {
+      let allowedFields = [
+        'siteTitle', 'siteSubtitle', 'logoUrl',
+        'footerText', 'footerCopyright',
+        'navItems', 'navigation',
+        'hero', 'profile', 'pillars', 'slides',
+        'announcement', 'bento', 'theme',
+        'updatedAt', 'publishedBy'
+      ];
+      return data.keys().size() > 0 &&
+        data.keys().size() <= 16 &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        isValidOptionalString(data, 'siteTitle', 0, 200) &&
+        isValidOptionalString(data, 'siteSubtitle', 0, 300) &&
+        isValidOptionalString(data, 'logoUrl', 0, 500) &&
+        isValidOptionalString(data, 'footerText', 0, 1000) &&
+        isValidOptionalString(data, 'footerCopyright', 0, 300) &&
+        isValidOptionalList(data, 'navItems', 30) &&
+        isValidOptionalList(data, 'navigation', 30) &&
+        isValidOptionalMap(data, 'hero', 20) &&
+        isValidOptionalMap(data, 'profile', 20) &&
+        isValidOptionalList(data, 'pillars', 20) &&
+        isValidOptionalList(data, 'slides', 30) &&
+        isValidOptionalMap(data, 'announcement', 10) &&
+        isValidOptionalMap(data, 'bento', 20) &&
+        isValidOptionalMap(data, 'theme', 20) &&
+        isValidOptionalTimestamp(data, 'updatedAt') &&
+        isValidOptionalString(data, 'publishedBy', 1, 120);
+    }
+
+    function isValidCourse(data) {
+      let allowedFields = [
+        'courseId', 'title', 'code', 'description',
+        'units', 'teachingPlans',
+        'updatedAt', 'publishedBy'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+        hasRequiredFields(data, ['units', 'teachingPlans', 'updatedAt', 'publishedBy']) &&
+        isValidList(data.units, 50) &&
+        isValidList(data.teachingPlans, 50) &&
+        data.updatedAt is timestamp &&
+        isValidString(data.publishedBy, 1, 120) &&
+        isValidOptionalString(data, 'courseId', 1, 128) &&
+        isValidOptionalString(data, 'title', 1, 200) &&
+        isValidOptionalString(data, 'code', 1, 50) &&
+        isValidOptionalString(data, 'description', 0, 1000);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Dynamic CMS pages & homepage block layout (e.g., pages/home_layout)
+    // Public read explicitly enabled for students and website visitors.
+    match /pages/{pageId} {
+      allow read: if true;
+      allow create: if isAdmin() &&
+        isValidDocId(pageId, 128) &&
+        isValidPage(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidDocId(pageId, 128) &&
+        isValidPage(request.resource.data) &&
+        (!('createdAt' in resource.data) ||
+         !('createdAt' in request.resource.data) ||
+         request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isAdmin();
+    }
+
+    // Site-wide configuration (navigation, header/footer, homepage bento config)
+    // Public read explicitly enabled for students and website visitors.
+    match /site_config/{configId} {
+      allow read: if true;
+      allow create: if isAdmin() &&
+        isValidDocId(configId, 64) &&
+        isValidSiteConfig(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidDocId(configId, 64) &&
+        isValidSiteConfig(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Classroom learning units and teaching plans
+    // Public read explicitly enabled for students and website visitors.
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create: if isAdmin() &&
+        isValidDocId(courseId, 128) &&
+        isValidCourse(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidDocId(courseId, 128) &&
+        isValidCourse(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Default deny all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
