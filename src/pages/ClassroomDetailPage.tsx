@@ -269,33 +269,57 @@ function ClassroomDetailPage() {
     setNotice(null)
   }, [aspect])
 
-  // Dual-Mode Scroll-Spy: automatically updates active indicator on sidebar while scrolling down!
+  // Deterministic RAF Scroll-Spy: evaluates ALL indicator cards against a single reading anchor line (zero bounce, 100% accurate!)
   useEffect(() => {
-    const elements = aspect.indicators
-      .map((ind) => ({ code: ind.code, el: sectionRefs.current[ind.code] }))
-      .filter((item): item is { code: string; el: HTMLElement } => Boolean(item.el))
+    let rafId = 0
 
-    if (elements.length === 0) return
+    const computeActiveIndicator = () => {
+      if (Date.now() < manualScrollLockUntil.current) return
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (Date.now() < manualScrollLockUntil.current) return
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-        if (visible.length > 0) {
-          const code = visible[0].target.getAttribute('data-ind-code')
-          if (code) setActiveCode(code)
+      const items = aspect.indicators
+        .map((ind) => ({ code: ind.code, el: sectionRefs.current[ind.code] }))
+        .filter((item): item is { code: string; el: HTMLElement } => Boolean(item.el))
+
+      if (items.length === 0) return
+
+      // If user scrolled to the very bottom of the page, highlight the last indicator
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40
+      if (nearBottom) {
+        const lastCode = items[items.length - 1].code
+        setActiveCode((prev) => (prev === lastCode ? prev : lastCode))
+        return
+      }
+
+      // Single fixed reading line ~200px below top of viewport (right where card title sits)
+      const anchorY = Math.min(220, window.innerHeight * 0.28)
+      let currentCode = items[0].code
+
+      for (const { code, el } of items) {
+        const rect = el.getBoundingClientRect()
+        if (rect.top <= anchorY) {
+          currentCode = code
+        } else {
+          break
         }
-      },
-      {
-        rootMargin: '-110px 0px -55% 0px',
-        threshold: [0, 0.15, 0.4],
-      },
-    )
+      }
 
-    elements.forEach(({ el }) => observer.observe(el))
-    return () => observer.disconnect()
+      setActiveCode((prev) => (prev === currentCode ? prev : currentCode))
+    }
+
+    const onScrollOrResize = () => {
+      cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(computeActiveIndicator)
+    }
+
+    computeActiveIndicator()
+    window.addEventListener('scroll', onScrollOrResize, { passive: true })
+    window.addEventListener('resize', onScrollOrResize, { passive: true })
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScrollOrResize)
+      window.removeEventListener('resize', onScrollOrResize)
+    }
   }, [aspect])
 
   const totalAttachments = aspect.indicators.reduce(
