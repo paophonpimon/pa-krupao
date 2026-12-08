@@ -47,7 +47,7 @@ function ScrollToTop() {
     }
 
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [location.pathname, location.search, location.hash])
+  }, [location.pathname, location.hash])
 
   return null
 }

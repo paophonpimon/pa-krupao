@@ -220,7 +220,7 @@ function StudentInfoTablesCard() {
 
 function ClassroomDetailPage() {
   const { id } = useParams()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const { isAdmin, user } = useAuth()
 
   const aspect = useMemo(
@@ -329,9 +329,11 @@ function ClassroomDetailPage() {
 
   const handleSelectIndicator = (code: string) => {
     setActiveCode(code)
-    manualScrollLockUntil.current = Date.now() + 750
-    setSearchParams({ ind: code }, { replace: true })
-    sectionRefs.current[code]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    manualScrollLockUntil.current = Date.now() + 900
+    const el = sectionRefs.current[code]
+    if (!el) return
+    const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 98)
+    window.scrollTo({ top: targetY, behavior: 'smooth' })
   }
 
   const handleAttachmentClick = (att: PaAttachment, indicator: PaIndicator) => {
