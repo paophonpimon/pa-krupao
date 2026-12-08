@@ -644,13 +644,16 @@
 .pa-doc-cover-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 210 / 297;
+  aspect-ratio: 10 / 16;
   border-radius: 18px;
   overflow: hidden;
   background: #ffffff;
   border: 1.5px solid rgba(91, 56, 200, 0.14);
   box-shadow: 0 14px 34px rgba(34, 16, 78, 0.12);
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }
 
@@ -662,7 +665,8 @@
 .pa-doc-cover-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #ffffff;
   display: block;
 }
 
