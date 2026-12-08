@@ -72,101 +72,99 @@ export function PaCoreDocsCoverSection() {
       aria-labelledby="pa-coredocs-heading"
     >
       <ScrollReveal y={26} duration={0.72}>
-        <div className="pa-coredocs-card bento-card">
-          <div className="pa-coredocs-header">
-            <span className="pa-pill-gold">เอกสารหลักประจำรอบการประเมิน</span>
-            <h2 id="pa-coredocs-heading">
-              ข้อตกลงในการปฏิบัติงาน (PA) และรายงานผลการปฏิบัติงาน (SAR)
-            </h2>
-            <p>คลิกที่เอกสารเพื่อเปิดอ่านไฟล์ PDF บนหน้าเว็บได้ทันที</p>
+        <div className="pa-coredocs-header">
+          <span className="pa-pill-gold">เอกสารหลักประจำรอบการประเมิน</span>
+          <h2 id="pa-coredocs-heading">
+            ข้อตกลงในการปฏิบัติงาน (PA) และรายงานผลการปฏิบัติงาน (SAR)
+          </h2>
+          <p>คลิกที่รูปเอกสารเพื่อเปิดอ่านไฟล์ PDF บนหน้าเว็บได้ทันที</p>
+        </div>
+
+        {notice && (
+          <div className="bento-sample-toast" role="status" style={{ marginBottom: 20 }}>
+            <span>{notice}</span>
+            <button type="button" onClick={() => setNotice(null)} aria-label="ปิด">
+              ✕
+            </button>
           </div>
+        )}
 
-          {notice && (
-            <div className="bento-sample-toast" role="status" style={{ marginBottom: 18 }}>
-              <span>{notice}</span>
-              <button type="button" onClick={() => setNotice(null)} aria-label="ปิด">
-                ✕
-              </button>
-            </div>
-          )}
+        <div className="pa-coredocs-cover-grid">
+          {PA_CORE_DOCUMENTS.map((doc, idx) => {
+            const pdfUrl = getPdfUrl(doc)
+            const hasPdf = Boolean(pdfUrl)
+            const coverSrc = getCoverSrc(doc)
 
-          <div className="pa-coredocs-cover-grid">
-            {PA_CORE_DOCUMENTS.map((doc, idx) => {
-              const pdfUrl = getPdfUrl(doc)
-              const hasPdf = Boolean(pdfUrl)
-              const coverSrc = getCoverSrc(doc)
+            return (
+              <article key={doc.id} className="pa-doc-flat-col">
+                <div className="pa-doc-tile-head">
+                  <span className="pa-doc-tile-num">0{idx + 1}</span>
+                  <h3>{doc.title}</h3>
+                </div>
 
-              return (
-                <article key={doc.id} className="pa-doc-showcase-tile">
-                  <div className="pa-doc-tile-head">
-                    <span className="pa-doc-tile-num">0{idx + 1}</span>
-                    <h3>{doc.title}</h3>
-                  </div>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className="pa-doc-full-poster"
+                  onClick={() => handleOpenDoc(doc)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleOpenDoc(doc)}
+                  aria-label={`เปิดอ่านไฟล์ PDF ${doc.title}`}
+                >
+                  <img
+                    src={coverSrc}
+                    alt={doc.title}
+                    loading="lazy"
+                    className="pa-doc-full-img"
+                  />
+                </div>
 
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    className="pa-doc-gallery-mat"
+                <div className="pa-doc-tile-foot">
+                  <button
+                    type="button"
+                    className={`pa-doc-open-btn${hasPdf ? ' is-ready' : ''}`}
                     onClick={() => handleOpenDoc(doc)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleOpenDoc(doc)}
-                    aria-label={`เปิดอ่านไฟล์ PDF ${doc.title}`}
                   >
-                    <img
-                      src={coverSrc}
-                      alt={doc.title}
-                      loading="lazy"
-                      className="pa-doc-paper-sheet"
-                    />
-                  </div>
+                    {hasPdf ? 'เปิดอ่านเอกสาร PDF ›' : 'รอแนบไฟล์ PDF'}
+                  </button>
 
-                  <div className="pa-doc-tile-foot">
-                    <button
-                      type="button"
-                      className={`pa-doc-open-btn${hasPdf ? ' is-ready' : ''}`}
-                      onClick={() => handleOpenDoc(doc)}
-                    >
-                      {hasPdf ? 'เปิดอ่านเอกสาร PDF ›' : 'รอแนบไฟล์ PDF'}
-                    </button>
-
-                    {isAdmin && (
-                      <div className="pa-doc-admin-bar">
-                        <button
-                          type="button"
-                          className="kdc-inline-edit-link-btn"
-                          onClick={() =>
-                            setEditTarget({
-                              kind: 'pdf',
-                              doc,
-                              key: doc.id,
-                              label: `ลิงก์ไฟล์ PDF • ${doc.title}`,
-                              initialUrl: pdfUrl,
-                            })
-                          }
-                        >
-                          ✏️ แก้ลิงก์ PDF
-                        </button>
-                        <button
-                          type="button"
-                          className="kdc-inline-edit-link-btn"
-                          onClick={() =>
-                            setEditTarget({
-                              kind: 'cover',
-                              doc,
-                              key: `cover-${doc.id}`,
-                              label: `รูปหน้าปก • ${doc.title}`,
-                              initialUrl: coreLinks[`cover-${doc.id}`] || '',
-                            })
-                          }
-                        >
-                          🖼️ เปลี่ยนรูปปก
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </article>
-              )
-            })}
-          </div>
+                  {isAdmin && (
+                    <div className="pa-doc-admin-bar">
+                      <button
+                        type="button"
+                        className="kdc-inline-edit-link-btn"
+                        onClick={() =>
+                          setEditTarget({
+                            kind: 'pdf',
+                            doc,
+                            key: doc.id,
+                            label: `ลิงก์ไฟล์ PDF • ${doc.title}`,
+                            initialUrl: pdfUrl,
+                          })
+                        }
+                      >
+                        ✏️ แก้ลิงก์ PDF
+                      </button>
+                      <button
+                        type="button"
+                        className="kdc-inline-edit-link-btn"
+                        onClick={() =>
+                          setEditTarget({
+                            kind: 'cover',
+                            doc,
+                            key: `cover-${doc.id}`,
+                            label: `รูปหน้าปก • ${doc.title}`,
+                            initialUrl: coreLinks[`cover-${doc.id}`] || '',
+                          })
+                        }
+                      >
+                        🖼️ เปลี่ยนรูปปก
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </article>
+            )
+          })}
         </div>
       </ScrollReveal>
 
