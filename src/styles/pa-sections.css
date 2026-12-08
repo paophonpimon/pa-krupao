@@ -4,7 +4,7 @@
 
 /* ---------- 0. Homepage Maker Profile & G.K.S. Workload Section ---------- */
 .pa-maker-section {
-  max-width: 1180px;
+  max-width: min(1440px, 92vw);
   margin: 0 auto;
   padding: 28px 24px 28px;
   position: relative;
@@ -13,6 +13,7 @@
 
 /* Prevent .cine-showcase negative margin-top (originally for direct Hero->Showcase) from overlapping .pa-maker-section */
 .cine-showcase {
+  max-width: min(1440px, 92vw) !important;
   margin-top: 0 !important;
   padding-top: 32px !important;
 }
@@ -569,7 +570,7 @@
 
 /* ---------- 0.5. 3-Column Gallery-Mat Document Showcase (PA / Memo / SAR) ---------- */
 .pa-coredocs-section {
-  max-width: 1180px;
+  max-width: min(1440px, 92vw);
   margin: 0 auto;
   padding: 6px 24px 28px;
   position: relative;
@@ -1552,7 +1553,7 @@
 
 /* Topbar tuning so all 4 full official PA menu items fit elegantly on one clean line */
 .bento-header {
-  max-width: 1380px !important;
+  max-width: min(1440px, 94vw) !important;
   gap: 10px !important;
 }
 
