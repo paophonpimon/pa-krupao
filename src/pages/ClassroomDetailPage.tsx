@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { TypewriterText } from '../components/bento/TypewriterText'
 import {
@@ -12,6 +12,7 @@ import {
   PA_STUDENT_INFO_TABLES,
   type PaAttachment,
   type PaAttachmentType,
+  type PaIndicator,
 } from '../data/paData'
 import {
   saveResourceLink,
@@ -54,7 +55,6 @@ function StudentInfoTablesCard() {
 
   return (
     <div className="pa-tables-stack">
-      {/* Table 1: Academic Achievement */}
       <div className="pa-table-panel">
         <div className="pa-table-head">
           <h4>
@@ -140,7 +140,6 @@ function StudentInfoTablesCard() {
         </div>
       </div>
 
-      {/* Table 2 & 3 */}
       <div className="pa-eval-tables-grid">
         <div className="pa-table-panel">
           <div className="pa-table-head">
@@ -237,11 +236,18 @@ function ClassroomDetailPage() {
     return aspect.indicators[0].code
   })
 
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({})
+  const manualScrollLockUntil = useRef<number>(0)
+
   const [linkMap, setLinkMap] = useState<ResourceLinkMap>({})
   const [notice, setNotice] = useState<{ title: string; detail: string } | null>(null)
-  const [editingAttachment, setEditingAttachment] = useState<PaAttachment | null>(null)
+  const [editingTarget, setEditingTarget] = useState<{
+    att: PaAttachment
+    indicator: PaIndicator
+  } | null>(null)
   const [previewAttachment, setPreviewAttachment] = useState<{
     att: PaAttachment
+    indicator: PaIndicator
     url: string
   } | null>(null)
 
@@ -249,18 +255,48 @@ function ClassroomDetailPage() {
     return subscribeToResourceLinks(aspect.bucket, setLinkMap)
   }, [aspect.bucket])
 
+  // Jump smoothly to ?ind=X.X when arriving via deep link
   useEffect(() => {
     const requested = searchParams.get('ind')
     if (requested && aspect.indicators.some((i) => i.code === requested)) {
       setActiveCode(requested)
+      window.requestAnimationFrame(() => {
+        sectionRefs.current[requested]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
     } else {
       setActiveCode(aspect.indicators[0].code)
     }
     setNotice(null)
-  }, [aspect, searchParams])
+  }, [aspect])
 
-  const activeIndicator =
-    aspect.indicators.find((i) => i.code === activeCode) || aspect.indicators[0]
+  // Dual-Mode Scroll-Spy: automatically updates active indicator on sidebar while scrolling down!
+  useEffect(() => {
+    const elements = aspect.indicators
+      .map((ind) => ({ code: ind.code, el: sectionRefs.current[ind.code] }))
+      .filter((item): item is { code: string; el: HTMLElement } => Boolean(item.el))
+
+    if (elements.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (Date.now() < manualScrollLockUntil.current) return
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        if (visible.length > 0) {
+          const code = visible[0].target.getAttribute('data-ind-code')
+          if (code) setActiveCode(code)
+        }
+      },
+      {
+        rootMargin: '-110px 0px -55% 0px',
+        threshold: [0, 0.15, 0.4],
+      },
+    )
+
+    elements.forEach(({ el }) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [aspect])
 
   const totalAttachments = aspect.indicators.reduce(
     (sum, ind) => sum + ind.attachments.length,
@@ -269,17 +305,19 @@ function ClassroomDetailPage() {
 
   const handleSelectIndicator = (code: string) => {
     setActiveCode(code)
+    manualScrollLockUntil.current = Date.now() + 750
     setSearchParams({ ind: code }, { replace: true })
+    sectionRefs.current[code]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const handleAttachmentClick = (att: PaAttachment) => {
+  const handleAttachmentClick = (att: PaAttachment, indicator: PaIndicator) => {
     const savedUrl = linkMap[att.id] || att.url
     if (savedUrl) {
-      setPreviewAttachment({ att, url: savedUrl })
+      setPreviewAttachment({ att, indicator, url: savedUrl })
       return
     }
     if (isAdmin) {
-      setEditingAttachment(att)
+      setEditingTarget({ att, indicator })
       return
     }
     setNotice({
@@ -351,14 +389,15 @@ function ClassroomDetailPage() {
         </div>
       )}
 
-      {/* 2-Pane PA Indicator Workspace */}
-      <div className="course-workspace">
-        {/* Left Navigation Rail: Indicators in this Aspect + Quick Aspect Switch */}
-        <aside className="course-sidebar anim-rise anim-d2" aria-label="สารบัญตัวชี้วัด">
-          <div className="sidebar-section-label">ตัวชี้วัด {aspect.code}</div>
+      {/* 2-Pane Dual-Mode Workspace: Sticky Sidebar (Click-to-Jump + Scroll-Spy) + Continuous All-Indicators Stream */}
+      <div className="course-workspace pa-scrollspy-workspace">
+        <aside className="course-sidebar pa-sticky-sidebar anim-rise anim-d2" aria-label="สารบัญตัวชี้วัด">
+          <div className="sidebar-section-label">
+            ตัวชี้วัด {aspect.code} (เลื่อนอ่านหรือคลิกเลือกได้)
+          </div>
           <nav className="course-unit-nav">
             {aspect.indicators.map((ind) => {
-              const isSelected = activeIndicator.code === ind.code
+              const isSelected = activeCode === ind.code
               return (
                 <button
                   key={ind.code}
@@ -395,131 +434,143 @@ function ClassroomDetailPage() {
           </nav>
         </aside>
 
-        {/* Right Stage: Selected Indicator Details, Attachments & Tables */}
-        <div key={activeIndicator.code} className="course-stage anim-rise anim-d2">
-          <div className="stage-header">
-            <span className="stage-eyebrow">
-              {aspect.code} • ตัวชี้วัดที่ {activeIndicator.code}
-            </span>
-            <h2>
-              {activeIndicator.code} {activeIndicator.title}
-            </h2>
-            <p>{activeIndicator.description}</p>
+        {/* Continuous Scrollable Stack of ALL Indicators in this Aspect */}
+        <div className="pa-indicators-stream">
+          {aspect.indicators.map((ind) => (
+            <section
+              key={ind.code}
+              id={`ind-${ind.code.replace('.', '-')}`}
+              data-ind-code={ind.code}
+              ref={(el) => {
+                sectionRefs.current[ind.code] = el
+              }}
+              className={`course-stage pa-indicator-stage-card${
+                activeCode === ind.code ? ' is-active-stage' : ''
+              }`}
+            >
+              <div className="stage-header">
+                <span className="stage-eyebrow">
+                  {aspect.code} • ตัวชี้วัดที่ {ind.code}
+                </span>
+                <h2>
+                  {ind.code} {ind.title}
+                </h2>
+                <p>{ind.description}</p>
 
-            {activeIndicator.highlights.length > 0 && (
-              <div className="pa-tag-row" style={{ marginTop: 12 }}>
-                {activeIndicator.highlights.map((h) => (
-                  <span key={h} className="pa-mini-chip">
-                    ✓ {h}
-                  </span>
-                ))}
+                {ind.highlights.length > 0 && (
+                  <div className="pa-tag-row" style={{ marginTop: 12 }}>
+                    {ind.highlights.map((h) => (
+                      <span key={h} className="pa-mini-chip">
+                        ✓ {h}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          {/* Evidence / Attachments List */}
-          {activeIndicator.attachments.length > 0 && (
-            <section className="stage-section">
-              <div className="stage-section-head">
-                <h3>เอกสาร &amp; หลักฐานเชิงประจักษ์</h3>
-                <span>{activeIndicator.attachments.length} รายการ</span>
-              </div>
+              {ind.attachments.length > 0 && (
+                <div className="stage-section">
+                  <div className="stage-section-head">
+                    <h3>เอกสาร &amp; หลักฐานเชิงประจักษ์</h3>
+                    <span>{ind.attachments.length} รายการ</span>
+                  </div>
 
-              <div className="stage-plans-grid">
-                {activeIndicator.attachments.map((att) => {
-                  const meta = ATTACHMENT_TYPE_META[att.type]
-                  const hasLink = Boolean(linkMap[att.id] || att.url)
-                  return (
-                    <div
-                      key={att.id}
-                      role="button"
-                      tabIndex={0}
-                      className="bento-plan-card"
-                      onClick={() => handleAttachmentClick(att)}
-                      onKeyDown={(e) => e.key === 'Enter' && handleAttachmentClick(att)}
-                    >
-                      <div className="bento-plan-sheet" aria-hidden="true">
-                        <span className="sheet-badge">
-                          {hasLink ? '✅ ' : ''}
-                          {att.type.toUpperCase()}
-                        </span>
-                        <div className="sheet-lines">
-                          <span className="l1" />
-                          <span className="l2" />
-                          <span className="l3" />
-                          <span className="l4" />
-                        </div>
-                      </div>
-                      <div className="bento-plan-info">
-                        <strong>
-                          {meta.icon} {att.title}
-                        </strong>
-                        <small>{att.caption || meta.label}</small>
-                        <div className="bento-plan-foot">
-                          <span>{hasLink ? 'พร้อมเปิดอ่าน / โหลด' : meta.label}</span>
-                          <div className="kdc-foot-actions">
-                            {isAdmin && (
-                              <button
-                                type="button"
-                                className="kdc-inline-edit-link-btn"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  setEditingAttachment(att)
-                                }}
-                              >
-                                ✏️ แก้ลิงก์ PDF / Drive
-                              </button>
-                            )}
-                            <em>{hasLink ? 'เปิดดู ›' : 'รายละเอียด ›'}</em>
+                  <div className="stage-plans-grid">
+                    {ind.attachments.map((att) => {
+                      const meta = ATTACHMENT_TYPE_META[att.type]
+                      const hasLink = Boolean(linkMap[att.id] || att.url)
+                      return (
+                        <div
+                          key={att.id}
+                          role="button"
+                          tabIndex={0}
+                          className="bento-plan-card"
+                          onClick={() => handleAttachmentClick(att, ind)}
+                          onKeyDown={(e) => e.key === 'Enter' && handleAttachmentClick(att, ind)}
+                        >
+                          <div className="bento-plan-sheet" aria-hidden="true">
+                            <span className="sheet-badge">
+                              {hasLink ? '✅ ' : ''}
+                              {att.type.toUpperCase()}
+                            </span>
+                            <div className="sheet-lines">
+                              <span className="l1" />
+                              <span className="l2" />
+                              <span className="l3" />
+                              <span className="l4" />
+                            </div>
+                          </div>
+                          <div className="bento-plan-info">
+                            <strong>
+                              {meta.icon} {att.title}
+                            </strong>
+                            <small>{att.caption || meta.label}</small>
+                            <div className="bento-plan-foot">
+                              <span>{hasLink ? 'พร้อมเปิดอ่าน / โหลด' : meta.label}</span>
+                              <div className="kdc-foot-actions">
+                                {isAdmin && (
+                                  <button
+                                    type="button"
+                                    className="kdc-inline-edit-link-btn"
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      setEditingTarget({ att, indicator: ind })
+                                    }}
+                                  >
+                                    ✏️ แก้ลิงก์ PDF / Drive
+                                  </button>
+                                )}
+                                <em>{hasLink ? 'เปิดดู ›' : 'รายละเอียด ›'}</em>
+                              </div>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
-          )}
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
 
-          {/* Special Rich Data Tables for Indicator 2.1 */}
-          {aspect.aspectNumber === 2 && activeIndicator.code === '2.1' && (
-            <section className="stage-section">
-              <div className="stage-section-head">
-                <h3>ข้อมูลสารสนเทศผลสัมฤทธิ์ทางการเรียนและการประเมินผู้เรียน</h3>
-                <span>ภาคเรียนที่ 2 ปีการศึกษา 2568</span>
-              </div>
-              <StudentInfoTablesCard />
+              {aspect.aspectNumber === 2 && ind.code === '2.1' && (
+                <div className="stage-section">
+                  <div className="stage-section-head">
+                    <h3>ข้อมูลสารสนเทศผลสัมฤทธิ์ทางการเรียนและการประเมินผู้เรียน</h3>
+                    <span>ภาคเรียนที่ 2 ปีการศึกษา 2568</span>
+                  </div>
+                  <StudentInfoTablesCard />
+                </div>
+              )}
             </section>
-          )}
+          ))}
         </div>
       </div>
 
       <ResourceLinkEditorModal
-        isOpen={Boolean(editingAttachment)}
-        itemTitle={editingAttachment?.title || ''}
+        isOpen={Boolean(editingTarget)}
+        itemTitle={editingTarget?.att.title || ''}
         itemCategory={
-          editingAttachment
-            ? `${aspect.code} • ตัวชี้วัด ${activeIndicator.code}`
+          editingTarget
+            ? `${aspect.code} • ตัวชี้วัด ${editingTarget.indicator.code}`
             : undefined
         }
         initialUrl={
-          editingAttachment
-            ? linkMap[editingAttachment.id] || editingAttachment.url || ''
+          editingTarget
+            ? linkMap[editingTarget.att.id] || editingTarget.att.url || ''
             : ''
         }
-        onClose={() => setEditingAttachment(null)}
+        onClose={() => setEditingTarget(null)}
         onSave={async (nextUrl) => {
-          if (!editingAttachment) return
+          if (!editingTarget) return
           const updated = await saveResourceLink(
             aspect.bucket,
             linkMap,
-            editingAttachment.id,
+            editingTarget.att.id,
             nextUrl,
             user?.email || 'paopornpimon@gmail.com',
           )
           setLinkMap(updated)
           setNotice({
-            title: editingAttachment.title,
+            title: editingTarget.att.title,
             detail: nextUrl
               ? '✅ บันทึกลิงก์ไฟล์ PDF / Google Drive เรียบร้อยแล้ว'
               : '🗑️ ลบลิงก์แล้ว',
@@ -536,9 +587,9 @@ function ClassroomDetailPage() {
         onEdit={
           isAdmin && previewAttachment
             ? () => {
-                const target = previewAttachment.att
+                const target = previewAttachment
                 setPreviewAttachment(null)
-                setEditingAttachment(target)
+                setEditingTarget({ att: target.att, indicator: target.indicator })
               }
             : undefined
         }
